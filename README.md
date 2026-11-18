@@ -8,7 +8,7 @@ Whether you're looking for a fun date night activity, want to spark deeper conve
 
 ## Demo
 
-![Love Swipe — Truth or Dare for Couples](https://oktayshakirov.com/assets/images/projects/love-swipe.png "Love Swipe")
+![Love Swipe — Truth or Dare for Couples](https://oktayshakirov.com/assets/images/projects/love-swipe.webp "Love Swipe")
 
 <p align="center">
   <a href="https://play.google.com/store/apps/details?id=com.shadev.loveswipe"><strong>➥ Get it on Google Play</strong></a>
