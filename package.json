@@ -7,7 +7,9 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "prebuild": "expo prebuild"
+    "prebuild": "expo prebuild",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^2.2.0",
@@ -37,6 +39,7 @@
     "@types/react": "~19.1.0",
     "babel-preset-expo": "^54.0.8",
     "react-native-dotenv": "^3.4.11",
+    "tsx": "^4.20.0",
     "typescript": "~5.9.2"
   },
   "private": true

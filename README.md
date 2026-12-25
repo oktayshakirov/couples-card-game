@@ -33,7 +33,6 @@ After downloading the project, you have some prerequisites to install. Then you 
 ### 🔧 Install prerequisites (once for a machine)
 
 - **Node.js:** [Install Node.js](https://nodejs.org/en/download/) [Recommended LTS version]
-- **Expo CLI:** `npm install -g expo-cli` (optional, but recommended)
 - **Android Studio:** [Install Android Studio](https://developer.android.com/studio) (for Android development)
 - **Xcode:** [Install Xcode](https://developer.apple.com/xcode/) (for iOS development, macOS only)
 
@@ -44,50 +43,30 @@ After successfully installing those dependencies, open this project with any IDE
 - Install dependencies
 
 ```sh
-# Using npm
-npm install
-
-# OR using Yarn
 yarn install
 ```
 
 - Start Metro bundler
 
 ```sh
-# Using npm
-npm start
-
-# OR using Yarn
 yarn start
 ```
 
 - Run on Android
 
 ```sh
-# Using npm
-npm run android
-
-# OR using Yarn
 yarn android
 ```
 
 - Run on iOS (macOS only)
 
 ```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
 yarn ios
 ```
 
 - Run on Web
 
 ```sh
-# Using npm
-npm run web
-
-# OR using Yarn
 yarn web
 ```
 
@@ -167,15 +146,23 @@ Edit `src/data/cards.ts` to add more cards to the deck:
 - **react-tinder-card** (^1.6.4) - Card swipe component
 - **@expo/vector-icons** - Icon library
 
+## Checks
+
+```sh
+yarn typecheck
+yarn test
+```
+
+Both run on every push through GitHub Actions.
+
 ## Troubleshooting
 
-If you're having issues getting the above steps to work, see the [Expo Troubleshooting](https://docs.expo.dev/troubleshooting/clear-cache/) page or [React Native Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+If you're having issues getting the above steps to work, see the [Expo Troubleshooting](https://docs.expo.dev/troubleshooting/clear-cache-macos-linux/) page or [React Native Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
 
 Common issues:
 
-- **Metro bundler cache**: Try clearing the cache with `expo start -c` or `npm start -- --reset-cache`
-- **Node modules**: Delete `node_modules` and `package-lock.json`, then run `npm install` again
-- **Expo CLI**: Make sure you have the latest version: `npm install -g expo-cli@latest`
+- **Metro bundler cache**: Try clearing the cache with `expo start -c` or `yarn start --reset-cache`
+- **Node modules**: Delete `node_modules`, then run `yarn install` again
 
 ## License
 
