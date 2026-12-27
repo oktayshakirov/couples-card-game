@@ -75,6 +75,8 @@ export const showChoiceToast = ({
     position: "top",
     topOffset,
     visibilityTime: 999999,
+    // The game waits for an answer, so the question must not be swiped away.
+    swipeable: false,
     props: {
       playerColor,
       playerAvatar,

@@ -9,6 +9,7 @@ import { showAppOpenAd, loadAppOpenAd, cleanupAppOpenAd } from "./AppOpenAd";
 import { cleanupRewardedAd } from "./RewardedAd";
 import { OnboardingService } from "../../contexts/OnboardingContext";
 import { areSubscriptionAdsDisabled } from "./adsSubscriptionGate";
+import { isOwnScreenOpen } from "./ownScreen";
 
 let MobileAds: any;
 try {
@@ -103,6 +104,9 @@ export function useGlobalAds(disableAds?: boolean) {
   const appState = useRef(AppState.currentState);
   const lastAppStateChange = useRef(Date.now());
   const lastAdShownTime = useRef(0);
+  // Set only when the app is really left. Pulling down the notifications makes
+  // the app "inactive", and that must not bring up a full-screen ad.
+  const leftAppAt = useRef<number | null>(null);
   const subscriptionRef = useRef<any>(null);
   const isShowingAppOpenAd = useRef(false);
 
@@ -123,6 +127,10 @@ export function useGlobalAds(disableAds?: boolean) {
         const timeSinceLastAd = now - lastAdShownTime.current;
         const timeSinceOtherAd = now - lastOtherAdShownTime;
 
+        if (nextAppState === "background" && !isOwnScreenOpen()) {
+          leftAppAt.current = now;
+        }
+
         if (
           appState.current.match(/inactive|background/) &&
           nextAppState === "active"
@@ -141,6 +149,9 @@ export function useGlobalAds(disableAds?: boolean) {
             }
           }
 
+          const awayFor = leftAppAt.current ? now - leftAppAt.current : 0;
+          leftAppAt.current = null;
+
           const recentlyShownOtherAd =
             timeSinceOtherAd < APP_OPEN_AD_COOLDOWN_AFTER_OTHER_ADS_MS;
 
@@ -149,7 +160,7 @@ export function useGlobalAds(disableAds?: boolean) {
           }
 
           const wasInBackgroundLongEnough =
-            timeSinceLastChange >= MIN_BACKGROUND_TIME_FOR_APP_OPEN_MS;
+            awayFor >= MIN_BACKGROUND_TIME_FOR_APP_OPEN_MS;
           if (!wasInBackgroundLongEnough) {
             return;
           }

@@ -90,6 +90,8 @@ const CustomToast: React.FC<CustomToastProps> = ({ text1, text2, props }) => {
             <TouchableOpacity
               style={stylesMemo.confirmButton}
               onPress={handleConfirm}
+              accessibilityRole="button"
+              accessibilityLabel="Yes"
               activeOpacity={0.7}
             >
               <MaterialIcons
@@ -101,6 +103,8 @@ const CustomToast: React.FC<CustomToastProps> = ({ text1, text2, props }) => {
             <TouchableOpacity
               style={stylesMemo.cancelButton}
               onPress={handleCancel}
+              accessibilityRole="button"
+              accessibilityLabel="No"
               activeOpacity={0.7}
             >
               <MaterialIcons

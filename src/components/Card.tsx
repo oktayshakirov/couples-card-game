@@ -67,9 +67,8 @@ const SwipeCardComponent: React.FC<SwipeCardProps> = ({
   );
 
   const calculateFontSize = useCallback((text: string, isTablet: boolean) => {
-    const baseSize = isTablet ? 24 : 20;
-    const minSize = isTablet ? 16 : 14;
-    const maxSize = isTablet ? 24 : 20;
+    const baseSize = isTablet ? 24 : isShortScreen(height) ? 18 : 20;
+    const minSize = isTablet ? 16 : isShortScreen(height) ? 13 : 14;
 
     const charCount = text.length;
 
@@ -84,7 +83,7 @@ const SwipeCardComponent: React.FC<SwipeCardProps> = ({
     }
 
     return baseSize;
-  }, []);
+  }, [height]);
 
   const truthFontSize = useMemo(
     () => calculateFontSize(formattedTruth, width >= 768),
@@ -202,7 +201,12 @@ const SwipeCardComponent: React.FC<SwipeCardProps> = ({
                   </Text>
                 </View>
               </View>
-              <View style={stylesMemo.textContent}>
+              <View
+                style={[
+                  stylesMemo.textContent,
+                  onToggleFavorite && stylesMemo.aboveFavorite,
+                ]}
+              >
                 <Text
                   style={[
                     stylesMemo.dareText,
@@ -225,6 +229,10 @@ const SwipeCardComponent: React.FC<SwipeCardProps> = ({
           <TouchableOpacity
             style={stylesMemo.favoriteButton}
             onPress={onToggleFavorite}
+            accessibilityRole="button"
+            accessibilityLabel={
+              isFavorite ? "Remove from favorites" : "Add to favorites"
+            }
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             activeOpacity={0.7}
           >
@@ -241,6 +249,9 @@ const SwipeCardComponent: React.FC<SwipeCardProps> = ({
 };
 
 export const SwipeCard = React.memo(SwipeCardComponent);
+
+// iPhone SE and small Androids: with the banner ad there is little room left.
+const isShortScreen = (height: number) => height > 0 && height < 700;
 
 const createStyles = (
   width: number,
@@ -291,7 +302,7 @@ const createStyles = (
       alignItems: "center",
       justifyContent: "space-between",
       width: "100%",
-      marginBottom: verticalScale(8),
+      marginBottom: verticalScale(isShortScreen(height) ? 4 : 8),
       flexShrink: 0,
     },
     textContent: {
@@ -299,6 +310,10 @@ const createStyles = (
       justifyContent: "center",
       alignItems: "center",
       width: "100%",
+    },
+    // Keeps the last line out from under the heart button.
+    aboveFavorite: {
+      paddingBottom: scale(22),
     },
     truthText: {
       fontWeight: "700",
@@ -312,7 +327,7 @@ const createStyles = (
     divider: {
       flexDirection: "row",
       alignItems: "center",
-      marginVertical: verticalScale(8),
+      marginVertical: verticalScale(isShortScreen(height) ? 4 : 8),
       flexShrink: 0,
       zIndex: 1,
     },
@@ -322,8 +337,8 @@ const createStyles = (
       borderRadius: 1,
     },
     dividerIcon: {
-      width: width >= 768 ? moderateScale(64) : moderateScale(56),
-      height: width >= 768 ? moderateScale(64) : moderateScale(56),
+      width: moderateScale(width >= 768 ? 64 : isShortScreen(height) ? 40 : 56),
+      height: moderateScale(width >= 768 ? 64 : isShortScreen(height) ? 40 : 56),
       marginHorizontal: scale(12),
     },
     dareSection: {

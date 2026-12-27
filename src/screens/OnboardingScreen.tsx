@@ -25,6 +25,7 @@ import {
 import { COLORS } from "../constants/colors";
 import { hexToRgba } from "../utils/colorUtils";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
+import { useAndroidBack } from "../hooks/useAndroidBack";
 
 interface OnboardingStep {
   icon: string;
@@ -151,6 +152,12 @@ export const OnboardingScreen: React.FC = () => {
     }
   }, [currentStep, fadeAnim]);
 
+  useAndroidBack(() => {
+    if (currentStep === 0) return false;
+    handlePrevious();
+    return true;
+  });
+
   const isLastStep = useMemo(
     () => currentStep === steps.length - 1,
     [currentStep, steps.length]
@@ -267,6 +274,8 @@ export const OnboardingScreen: React.FC = () => {
             ]}
             onPress={handlePrevious}
             disabled={isFirstStep}
+            accessibilityRole="button"
+            accessibilityLabel="Back"
             activeOpacity={0.7}
           >
             <MaterialIcons
@@ -315,6 +324,8 @@ export const OnboardingScreen: React.FC = () => {
                 },
               ]}
               onPress={handleNext}
+              accessibilityRole="button"
+              accessibilityLabel="Next"
               activeOpacity={0.7}
             >
               <MaterialIcons

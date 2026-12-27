@@ -400,7 +400,12 @@ export const DeckScreen: React.FC<DeckScreenProps> = ({
   return (
     <SafeAreaView style={stylesMemo.container} edges={["top", "bottom"]}>
       <View style={stylesMemo.header}>
-        <TouchableOpacity onPress={onBack} style={stylesMemo.backButton}>
+        <TouchableOpacity
+          onPress={onBack}
+          style={stylesMemo.backButton}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+        >
           <MaterialIcons
             name="arrow-back"
             size={24}
@@ -453,7 +458,7 @@ export const DeckScreen: React.FC<DeckScreenProps> = ({
             <Badge
               icon="style"
               iconType="material"
-              text={`${deck.cards.length} Cards`}
+              text={`${deck.cards.length} ${deck.cards.length === 1 ? "Card" : "Cards"}`}
               iconSize={20}
             />
             {deck.nsfw !== undefined && (

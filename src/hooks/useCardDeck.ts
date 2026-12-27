@@ -1,13 +1,14 @@
 import { useRef, useState, useMemo } from "react";
 import React from "react";
 import { Card } from "../types/card";
-import { getDefaultDeck } from "../data/decks";
 
-interface UseCardDeckReturn {
+export interface CardDeck {
   cards: Card[];
   currentCard: Card | null;
   getCardRef: (cardId: string) => React.RefObject<any>;
   removeCard: (cardId: string) => void;
+  /** Shuffles the given cards and starts from the top. */
+  startDeck: (deckCards: Card[]) => void;
   resetDeck: () => void;
 }
 
@@ -29,13 +30,14 @@ const shuffleAndAssignIds = (cards: Card[]): Card[] => {
   }));
 };
 
-export const useCardDeck = (deckCards?: Card[]): UseCardDeckReturn => {
-  const cardsToUse = deckCards || getDefaultDeck().cards;
-  const [cards, setCards] = useState<Card[]>(() =>
-    shuffleAndAssignIds(cardsToUse)
-  );
+/**
+ * The cards left in the current game. Lives above the screens, so a visit to
+ * the menu, the player setup or the deck library does not restart the deck.
+ */
+export const useCardDeck = (): CardDeck => {
+  const [cards, setCards] = useState<Card[]>([]);
   const childRefs = useRef<Map<string, React.RefObject<any>>>(new Map());
-  const deckCardsRef = useRef<Card[]>(cardsToUse);
+  const deckCardsRef = useRef<Card[]>([]);
 
   const getCardRef = (cardId: string): React.RefObject<any> => {
     if (!childRefs.current.has(cardId)) {
@@ -49,11 +51,13 @@ export const useCardDeck = (deckCards?: Card[]): UseCardDeckReturn => {
     childRefs.current.delete(cardId);
   };
 
-  const resetDeck = () => {
-    const newCards = shuffleAndAssignIds(deckCardsRef.current);
-    setCards(newCards);
+  const startDeck = (deckCards: Card[]) => {
+    deckCardsRef.current = deckCards;
+    setCards(shuffleAndAssignIds(deckCards));
     childRefs.current.clear();
   };
+
+  const resetDeck = () => startDeck(deckCardsRef.current);
 
   const currentCard = useMemo(
     () => (cards.length > 0 ? cards[cards.length - 1] : null),
@@ -65,6 +69,7 @@ export const useCardDeck = (deckCards?: Card[]): UseCardDeckReturn => {
     currentCard,
     getCardRef,
     removeCard,
+    startDeck,
     resetDeck,
   };
 };

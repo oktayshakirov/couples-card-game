@@ -3,6 +3,7 @@ import { getAdUnitId } from "./adConfig";
 import { getRequestNonPersonalizedAdsOnly } from "../../hooks/useAdConsent";
 import { OnboardingService } from "../../contexts/OnboardingContext";
 import { areSubscriptionAdsDisabled } from "./adsSubscriptionGate";
+import { ownScreenClosed, ownScreenOpened } from "./ownScreen";
 
 let appOpenAd: AppOpenAd | null = null;
 let isAppOpenAdLoaded = false;
@@ -94,6 +95,7 @@ async function createAppOpenInstance() {
 
   appOpenListeners.push(
     ad.addAdEventListener(AdEventType.CLOSED, () => {
+      ownScreenClosed("appOpen");
       isShowingAd = false;
       isAppOpenAdLoaded = false;
       isLoadingAppOpenAd = false;
@@ -203,8 +205,10 @@ export async function showAppOpenAd() {
   if (appOpenAd && isAppOpenAdLoaded && !isShowingAd && !isLoadingAppOpenAd) {
     try {
       isShowingAd = true;
+      ownScreenOpened("appOpen");
       await appOpenAd.show();
     } catch {
+      ownScreenClosed("appOpen");
       isShowingAd = false;
       isAppOpenAdLoaded = false;
     }

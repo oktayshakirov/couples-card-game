@@ -59,6 +59,8 @@ const GameHeaderComponent: React.FC<GameHeaderProps> = ({
         <TouchableOpacity
           style={stylesMemo.menuButton}
           onPress={onMenuPress}
+          accessibilityRole="button"
+          accessibilityLabel="Menu"
           activeOpacity={0.7}
         >
           <MaterialIcons

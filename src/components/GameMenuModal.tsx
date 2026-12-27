@@ -69,11 +69,13 @@ export const GameMenuModal: React.FC<GameMenuModalProps> = ({
         style={stylesMemo.overlay}
         activeOpacity={1}
         onPress={onClose}
+        accessible={false}
       >
         <View style={stylesMemo.container}>
           <TouchableOpacity
             activeOpacity={1}
             onPress={(e) => e.stopPropagation()}
+            accessible={false}
             style={[
               stylesMemo.menuContainer,
               {

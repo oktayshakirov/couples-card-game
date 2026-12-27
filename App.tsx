@@ -11,6 +11,8 @@ import { DeckScreen } from "./src/screens/DeckScreen";
 import { DeckUnlockedScreen } from "./src/screens/DeckUnlockedScreen";
 import { DeckEditorScreen } from "./src/screens/DeckEditorScreen";
 import { GameProvider, useGame } from "./src/contexts/GameContext";
+import { useCardDeck } from "./src/hooks/useCardDeck";
+import { useAndroidBack } from "./src/hooks/useAndroidBack";
 import {
   OnboardingProvider,
   OnboardingService,
@@ -18,7 +20,6 @@ import {
 import { toastConfig } from "./src/components/Toast";
 import { hasSavedPlayers } from "./src/utils/playerStorage";
 import { Deck } from "./src/types/deck";
-import { getDefaultDeck } from "./src/data/decks";
 import {
   initializeGlobalAds,
   useGlobalAds,
@@ -41,10 +42,19 @@ type Screen =
 
 const AppContent = () => {
   const { isLifetime } = useRevenueCat();
-  const { gameState, updatePlayerInfo, isSetupComplete, resetPlayers } =
-    useGame();
+  const {
+    gameState,
+    updatePlayerInfo,
+    isSetupComplete,
+    resetPlayers,
+    resetGame,
+  } = useGame();
+  const cardDeck = useCardDeck();
   const [currentScreen, setCurrentScreen] = useState<Screen>("onboarding");
+  // The deck being looked at. The one being played is gameDeck: opening a
+  // (locked) deck must not swap the deck of the running game.
   const [selectedDeck, setSelectedDeck] = useState<Deck | null>(null);
+  const [gameDeck, setGameDeck] = useState<Deck | null>(null);
   const [editingDeck, setEditingDeck] = useState<Deck | null>(null);
   const [onboardingChecked, setOnboardingChecked] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
@@ -120,7 +130,11 @@ const AppContent = () => {
     setCurrentScreen("deck");
   };
 
-  const handleDeckConfirmed = (deck: Deck) => {
+  // A new deck is a new game: fresh cards, score and skips.
+  const startGame = (deck: Deck) => {
+    resetGame();
+    cardDeck.startDeck(deck.cards);
+    setGameDeck(deck);
     setSelectedDeck(deck);
     setCurrentScreen("game");
     hasGameStartedRef.current = true;
@@ -133,8 +147,7 @@ const AppContent = () => {
 
   const handleDeckUnlockedContinue = () => {
     if (selectedDeck) {
-      setCurrentScreen("game");
-      hasGameStartedRef.current = true;
+      startGame(selectedDeck);
     }
   };
 
@@ -186,11 +199,7 @@ const AppContent = () => {
 
   const handleCloseSetup = () => {
     if (hasGameStartedRef.current && isSetupComplete()) {
-      if (selectedDeck) {
-        setCurrentScreen("game");
-      } else {
-        goToDecksScreen();
-      }
+      setCurrentScreen("game");
     }
   };
 
@@ -199,6 +208,27 @@ const AppContent = () => {
       setCurrentScreen("game");
     }
   };
+
+  // Same way back as the buttons on the screens. The screens themselves handle
+  // the start pages, the deck editor and the running game.
+  useAndroidBack(() => {
+    if (!onboardingChecked) return false;
+    switch (currentScreen) {
+      case "setup":
+        if (!isSetupComplete()) return false;
+        setCurrentScreen(hasGameStartedRef.current ? "game" : "welcome");
+        return true;
+      case "decks":
+        setCurrentScreen(hasGameStartedRef.current ? "game" : "welcome");
+        return true;
+      case "deck":
+      case "deckUnlocked":
+        goToDecksScreen();
+        return true;
+      default:
+        return false;
+    }
+  });
 
   useEffect(() => {
     let isMounted = true;
@@ -275,7 +305,7 @@ const AppContent = () => {
         return selectedDeck ? (
           <DeckScreen
             deck={selectedDeck}
-            onSelectDeck={handleDeckConfirmed}
+            onSelectDeck={startGame}
             onDeckUnlocked={handleDeckUnlocked}
             onEditDeck={handleEditDeck}
             onBack={handleBackToDeckLibrary}
@@ -297,14 +327,15 @@ const AppContent = () => {
           />
         ) : null;
       case "game":
-        return (
+        return gameDeck ? (
           <GameScreen
-            selectedDeck={selectedDeck || getDefaultDeck()}
+            selectedDeck={gameDeck}
+            cardDeck={cardDeck}
             onBackToSetup={handleBackToSetup}
             onEditPlayers={handleEditPlayers}
             onBackToDecks={handleBackToDeckLibrary}
           />
-        );
+        ) : null;
       default:
         return null;
     }

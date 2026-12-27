@@ -211,7 +211,10 @@ export const PlayerSetupScreen: React.FC<PlayerSetupScreenProps> = ({
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <TouchableWithoutFeedback
+          onPress={Keyboard.dismiss}
+          accessible={false}
+        >
           <View>
             <Text style={stylesMemo.subtitle}>
               {isEditing

@@ -198,7 +198,7 @@ export const DecksLibraryScreen: React.FC<DecksLibraryScreenProps> = ({
         await syncCustomerInfo();
         return;
       }
-      await showPaywallIfNeeded();
+      await showPaywallIfNeeded(true);
       if (cancelled) {
         return;
       }
@@ -241,6 +241,8 @@ export const DecksLibraryScreen: React.FC<DecksLibraryScreenProps> = ({
           {onBack && !isEditing ? (
             <TouchableOpacity
               onPress={onBack}
+              accessibilityRole="button"
+              accessibilityLabel="Back"
               style={stylesMemo.headerButton}
               activeOpacity={0.7}
             >
@@ -258,6 +260,8 @@ export const DecksLibraryScreen: React.FC<DecksLibraryScreenProps> = ({
             <TouchableOpacity
               style={stylesMemo.headerButton}
               onPress={() => setConnectVisible(true)}
+              accessibilityRole="button"
+              accessibilityLabel="Settings"
               activeOpacity={0.7}
             >
               <Ionicons
@@ -270,6 +274,8 @@ export const DecksLibraryScreen: React.FC<DecksLibraryScreenProps> = ({
               <TouchableOpacity
                 style={stylesMemo.headerButton}
                 onPress={onClose}
+                accessibilityRole="button"
+                accessibilityLabel="Close"
                 activeOpacity={0.7}
               >
                 <MaterialIcons

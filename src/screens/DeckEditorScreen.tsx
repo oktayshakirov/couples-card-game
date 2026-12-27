@@ -20,6 +20,7 @@ import { saveCustomDeck, deleteCustomDeck } from "../utils/customDeckStorage";
 import { COLORS } from "../constants/colors";
 import { hexToRgba } from "../utils/colorUtils";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
+import { useAndroidBack } from "../hooks/useAndroidBack";
 
 interface EditableCard {
   truth: string;
@@ -60,6 +61,24 @@ export const DeckEditorScreen: React.FC<DeckEditorScreenProps> = ({
     })) ?? [{ ...EMPTY_CARD }],
   );
   const [saving, setSaving] = useState(false);
+  const content = JSON.stringify([name, description, nsfw, cards]);
+  const [savedContent] = useState(content);
+
+  const handleBack = () => {
+    if (content === savedContent) {
+      onBack();
+      return;
+    }
+    Alert.alert("Leave without saving?", "Your changes to this deck will be lost.", [
+      { text: "Keep editing", style: "cancel" },
+      { text: "Leave", style: "destructive", onPress: onBack },
+    ]);
+  };
+
+  useAndroidBack(() => {
+    handleBack();
+    return true;
+  });
 
   const stylesMemo = useMemo(() => createStyles(width), [width]);
 
@@ -155,7 +174,12 @@ export const DeckEditorScreen: React.FC<DeckEditorScreenProps> = ({
   return (
     <SafeAreaView style={stylesMemo.container} edges={["top", "bottom"]}>
       <View style={stylesMemo.header}>
-        <TouchableOpacity onPress={onBack} style={stylesMemo.headerButton}>
+        <TouchableOpacity
+          onPress={handleBack}
+          style={stylesMemo.headerButton}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+        >
           <MaterialIcons
             name="arrow-back"
             size={24}

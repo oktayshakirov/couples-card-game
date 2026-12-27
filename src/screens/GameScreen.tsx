@@ -8,6 +8,7 @@ import React, {
 import { View, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import TinderCard from "react-tinder-card";
+import Toast from "react-native-toast-message";
 import * as Haptics from "expo-haptics";
 import { SwipeCard } from "../components/Card";
 import { PendingCard } from "../components/PendingCard";
@@ -18,7 +19,7 @@ import { useConnectModal } from "../hooks/useConnectModal";
 import { ActionButtons } from "../components/ActionButtons";
 import { EmptyDeck } from "../components/EmptyDeck";
 import { useGame } from "../contexts/GameContext";
-import { useCardDeck } from "../hooks/useCardDeck";
+import { CardDeck } from "../hooks/useCardDeck";
 import { useFavorites } from "../hooks/useFavorites";
 import BannerAdComponent from "../components/ads/BannerAd";
 import { ensureInterstitialLoaded } from "../components/ads/InterstitialAd";
@@ -48,9 +49,11 @@ const TOAST_TOP_OFFSET_WITH_BANNER = 130;
 const BANNER_HEIGHT = 60;
 
 import { Deck } from "../types/deck";
+import { useAndroidBack } from "../hooks/useAndroidBack";
 
 interface GameScreenProps {
   selectedDeck?: Deck;
+  cardDeck: CardDeck;
   onBackToSetup?: () => void;
   onEditPlayers?: () => void;
   onBackToDecks?: () => void;
@@ -58,6 +61,7 @@ interface GameScreenProps {
 
 export const GameScreen: React.FC<GameScreenProps> = ({
   selectedDeck,
+  cardDeck,
   onBackToSetup,
   onEditPlayers,
   onBackToDecks,
@@ -68,6 +72,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   );
   const { isLifetime } = useRevenueCat();
   const connectModalProps = useConnectModal();
+  // Back opens the menu, so a game never ends by accident.
+  useAndroidBack(() => {
+    setMenuVisible(true);
+    return true;
+  });
   const {
     gameState,
     updatePlayerStats,
@@ -75,9 +84,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     canPlayerSkip,
     resetGame,
   } = useGame();
-  const { cards, getCardRef, removeCard, resetDeck } = useCardDeck(
-    selectedDeck?.cards
-  );
+  const { cards, getCardRef, removeCard, resetDeck } = cardDeck;
   const { isFavorite, toggleFavorite } = useFavorites();
   const totalCards = useMemo(
     () => selectedDeck?.cards.length || 0,
@@ -172,6 +179,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     return () => {
       topCardRef.current = null;
       cardRemountKeysRef.current.clear();
+      // An open question would otherwise float over the next screen. The card
+      // stays on top of the deck and is offered again.
+      Toast.hide();
     };
   }, []);
 
@@ -211,7 +221,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     });
   };
 
-  const handleCancel = (cardId: string) => {
+  /** Puts a card that was swiped away back on top of the deck. */
+  const putCardBack = (cardId: string) => {
     restoredCardIdRef.current = cardId;
     pendingConfirmationRef.current = null;
     const currentKey = cardRemountKeysRef.current.get(cardId) || 0;
@@ -219,6 +230,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     setRestoredCardId(cardId);
     setPendingConfirmation(null);
   };
+
+  const handleCancel = (cardId: string) => putCardBack(cardId);
 
   const canSwipe = (): boolean => {
     const now = Date.now();
@@ -231,7 +244,18 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   };
 
   const onSwipe = (direction: string, cardId: string) => {
-    if (!canSwipe()) return;
+    // Still waiting for the partner's answer.
+    if (pendingConfirmationRef.current) {
+      isSkippingRef.current = false;
+      return;
+    }
+    if (!canSwipe()) {
+      // Too fast after the last card: keep this one, or it would be lost
+      // without counting for anyone.
+      isSkippingRef.current = false;
+      putCardBack(cardId);
+      return;
+    }
 
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
@@ -518,6 +542,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           onSwipeRight={swipeRight}
           onSkip={skip}
           canSkip={canPlayerSkip(gameState.currentPlayer)}
+          disabled={pendingConfirmation !== null}
         />
       )}
     </SafeAreaView>

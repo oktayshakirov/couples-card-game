@@ -12,11 +12,13 @@ import RevenueCatUI, { PAYWALL_RESULT } from "react-native-purchases-ui";
 import {
   configureRevenueCat,
   getCustomerInfo,
+  canOpenPaywall,
   restorePurchases,
   hasLifetimeEntitlement,
   type RevenueCatError,
 } from "../services/revenueCat";
 import { ENTITLEMENT_LIFETIME } from "../constants/revenueCat";
+import { whileOwnScreen } from "../components/ads/ownScreen";
 
 export interface UseRevenueCatResult {
   isLifetime: boolean;
@@ -27,7 +29,8 @@ export interface UseRevenueCatResult {
   /** Updates customer info without toggling `loading` (e.g. after a local unlock). */
   syncCustomerInfo: () => Promise<void>;
   showPaywall: () => Promise<void>;
-  showPaywallIfNeeded: () => Promise<boolean>;
+  /** `quiet`: for a buy page that opens by itself, see canOpenPaywall. */
+  showPaywallIfNeeded: (quiet?: boolean) => Promise<boolean>;
   restore: () => Promise<{ success: boolean; error?: RevenueCatError }>;
   isAvailable: boolean;
   /** Developer-only override for the lifetime state (no-op in production builds). */
@@ -130,26 +133,30 @@ function useRevenueCatImpl(): UseRevenueCatResult {
   }, [isAvailable]);
 
   const showPaywall = useCallback(async () => {
-    if (!isAvailable) {
+    if (!isAvailable || !(await canOpenPaywall())) {
       return;
     }
     try {
-      await RevenueCatUI.presentPaywall({ displayCloseButton: true });
+      await whileOwnScreen("paywall", () =>
+        RevenueCatUI.presentPaywall({ displayCloseButton: true }),
+      );
       await fetchCustomerInfo();
     } catch {
       await fetchCustomerInfo();
     }
   }, [isAvailable, fetchCustomerInfo]);
 
-  const showPaywallIfNeeded = useCallback(async (): Promise<boolean> => {
-    if (!isAvailable) {
+  const showPaywallIfNeeded = useCallback(async (quiet = false): Promise<boolean> => {
+    if (!isAvailable || !(await canOpenPaywall(quiet))) {
       return false;
     }
     try {
-      const result = await RevenueCatUI.presentPaywallIfNeeded({
-        requiredEntitlementIdentifier: ENTITLEMENT_LIFETIME,
-        displayCloseButton: true,
-      });
+      const result = await whileOwnScreen("paywall", () =>
+        RevenueCatUI.presentPaywallIfNeeded({
+          requiredEntitlementIdentifier: ENTITLEMENT_LIFETIME,
+          displayCloseButton: true,
+        }),
+      );
       await fetchCustomerInfo();
       return result !== PAYWALL_RESULT.NOT_PRESENTED;
     } catch {

@@ -1,5 +1,6 @@
 import { getAdUnitId } from "./adConfig";
 import { getRequestNonPersonalizedAdsOnly } from "../../hooks/useAdConsent";
+import { ownScreenClosed, ownScreenOpened } from "./ownScreen";
 
 let RewardedAd: any;
 let RewardedAdEventType: any;
@@ -105,6 +106,7 @@ async function createRewardedInstance() {
   rewardedAdListeners.push(
     ad.addAdEventListener(AdEventType.CLOSED, () => {
       isShowingAd = false;
+      ownScreenClosed("rewarded");
       isAdLoaded = false;
       isLoadingRewarded = false;
       adLoadTimestamp = 0;
@@ -231,6 +233,7 @@ export async function showRewardedAd(
         }
       );
 
+      ownScreenOpened("rewarded");
       await rewardedAd.show();
 
       return new Promise((resolve) => {
@@ -246,6 +249,7 @@ export async function showRewardedAd(
     } catch {
       isShowingAd = false;
       isAdLoaded = false;
+      ownScreenClosed("rewarded");
       return false;
     }
   }

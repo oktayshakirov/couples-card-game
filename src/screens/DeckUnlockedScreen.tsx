@@ -98,7 +98,7 @@ export const DeckUnlockedScreen: React.FC<DeckUnlockedScreenProps> = ({
                     <Badge
                       icon="style"
                       iconType="material"
-                      text={`${deck.cards.length} Cards`}
+                      text={`${deck.cards.length} ${deck.cards.length === 1 ? "Card" : "Cards"}`}
                       iconSize={18}
                     />
                     {deck.nsfw !== undefined && (

@@ -1,4 +1,4 @@
-import { Platform } from "react-native";
+import { Alert, Platform } from "react-native";
 import Purchases, { type CustomerInfo } from "react-native-purchases";
 import { ENTITLEMENT_LIFETIME } from "../constants/revenueCat";
 import { getRevenueCatApiKey } from "../utils/revenueCatEnv";
@@ -127,4 +127,30 @@ export async function restorePurchases(): Promise<{
       },
     };
   }
+}
+
+/**
+ * False on Android phones that can't pay through Google Play (no Google
+ * account, a child's account, some countries). The buy page would open there
+ * with an error that can't be closed. `quiet` is for buy pages that open by
+ * themselves; after a tap the person gets to know why nothing opens.
+ */
+export async function canOpenPaywall(quiet = false): Promise<boolean> {
+  if (Platform.OS !== "android") {
+    return true;
+  }
+  try {
+    if (await Purchases.canMakePayments()) {
+      return true;
+    }
+  } catch {
+    return true;
+  }
+  if (!quiet) {
+    Alert.alert(
+      "Purchases not available",
+      "Google Play can't take payments on this phone right now. Please check that you're signed in to the Play Store.",
+    );
+  }
+  return false;
 }

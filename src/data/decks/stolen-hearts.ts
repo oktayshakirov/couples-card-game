@@ -209,7 +209,7 @@ export const heartsDeck: Deck = {
       id: "h36",
       truth:
         "{player1}, if you had to perform at a talent show in one hour, what would you do?",
-      dare: "{player1}, talk with an accent by {player2}'s choice for the rest of the game.",
+      dare: "{player1}, talk with an accent of {player2}'s choice for the rest of the game.",
     },
     {
       id: "h37",

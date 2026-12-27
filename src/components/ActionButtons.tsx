@@ -11,6 +11,8 @@ interface ActionButtonsProps {
   onSwipeRight: () => void;
   onSkip: () => void;
   canSkip: boolean;
+  /** True while the partner is asked whether the last card counts. */
+  disabled?: boolean;
 }
 
 const ActionButtonsComponent: React.FC<ActionButtonsProps> = ({
@@ -18,6 +20,7 @@ const ActionButtonsComponent: React.FC<ActionButtonsProps> = ({
   onSwipeRight,
   onSkip,
   canSkip,
+  disabled = false,
 }) => {
   const width = useMemo(() => Dimensions.get("window").width, []);
   const stylesMemo = useMemo(() => createStyles(width), [width]);
@@ -40,10 +43,15 @@ const ActionButtonsComponent: React.FC<ActionButtonsProps> = ({
   };
 
   return (
-    <View style={stylesMemo.buttonsContainer}>
+    <View
+      style={[stylesMemo.buttonsContainer, disabled && stylesMemo.waiting]}
+      pointerEvents={disabled ? "none" : "auto"}
+    >
       <TouchableOpacity
         style={[stylesMemo.button, stylesMemo.leftButton]}
         onPress={handleSwipeLeft}
+        accessibilityRole="button"
+        accessibilityLabel="Truth"
         activeOpacity={0.7}
       >
         <MaterialIcons
@@ -60,6 +68,8 @@ const ActionButtonsComponent: React.FC<ActionButtonsProps> = ({
           !canSkip && stylesMemo.disabledButton,
         ]}
         onPress={handleSkip}
+        accessibilityRole="button"
+        accessibilityLabel="Skip card"
         disabled={!canSkip}
         activeOpacity={canSkip ? 0.7 : 1}
       >
@@ -73,6 +83,8 @@ const ActionButtonsComponent: React.FC<ActionButtonsProps> = ({
       <TouchableOpacity
         style={[stylesMemo.button, stylesMemo.rightButton]}
         onPress={handleSwipeRight}
+        accessibilityRole="button"
+        accessibilityLabel="Dare"
         activeOpacity={0.7}
       >
         <MaterialIcons
@@ -92,6 +104,9 @@ const createStyles = (width: number) =>
       justifyContent: "center",
       alignItems: "center",
       gap: width >= 768 ? scale(20) : scale(30),
+    },
+    waiting: {
+      opacity: 0.35,
     },
     button: {
       width: width >= 768 ? scale(44) : scale(52),
